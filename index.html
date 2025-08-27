@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Al-Qur'an Now</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400;1,700&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* Reset CSS */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        :root {
+            --primary-color: #2e7d32;
+            --secondary-color: #4caf50;
+            --accent-color: #f9a825;
+            --text-color: #333;
+            --light-bg: #f5f5f5;
+            --dark-bg: #1b5e20;
+            --shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            --sidebar-width: 250px;
+            --font-heading: 'Poppins', sans-serif;
+            --font-body: 'Amiri', serif;
+            --border-radius: 8px;
+        }
+
+        body {
+            background-color: var(--light-bg);
+            color: var(--text-color);
+            line-height: 1.6;
+            transition: all 0.3s ease;
+            min-height: 100vh;
+            display: flex;
+        }
+
+        /* Sidebar Styles */
+        .sidebar {
+            width: var(--sidebar-width);
+            background: linear-gradient(135deg, var(--primary-color), var(--dark-bg));
+            color: white;
+            height: 100vh;
+            position: fixed;
+            left: 0;
+            top: 0;
+            overflow-y: auto;
+            transition: all 0.3s ease;
+            z-index: 1000;
+            box-shadow: var(--shadow);
+        }
+
+        .sidebar-header {
+            padding: 1.5rem 1rem;
+            text-align: center;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .sidebar-logo {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .sidebar-title {
+            font-family: var(--font-heading);
+            font-size: 1.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .nav-links {
+            padding: 1rem 0;
+        }
+
+        .nav-item {
+            padding: 1rem 1.5rem;
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border-left: 4px solid transparent;
+        }
+
+        .nav-item:hover {
+            background-color: rgba(255, 255, 255, 0.1);
+        }
+
+        .nav-item.active {
+            background-color: rgba(255, 255, 255, 0.15);
+            border-left-color: var(--accent-color);
+        }
+
+        .nav-icon {
+            margin-right: 1rem;
+            font-size: 1.2rem;
+        }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            margin-left: var(--sidebar-width);
+            transition: all 0.3s ease;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Header Styles */
+        header {
+            background: linear-gradient(135deg, var(--primary-color), var(--dark-bg));
+            color: white;
+            padding: 1rem;
+            text-align: center;
+            box-shadow: var(--shadow);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .logo-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 1rem;
+        }
+
+        .logo {
+            font-size: 2.5rem;
+            margin-right: 1rem;
+        }
+
+        h1 {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+            font-family: var(--font-heading);
+        }
+
+        .subtitle {
+            font-size: 1rem;
+            opacity: 0.9;
+        }
+
+        /* Content Sections */
+        .content-section {
+            display: none;
+            flex: 1;
+            padding: 2rem;
+            max-width: 1200px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        .content-section.active {
+            display: block;
+        }
+
+        /* PDF Controls */
+        .pdf-controls {
+            background-color: white;
+            border-radius: 8px;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            box-shadow: var(--shadow);
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .btn {
+            background-color: var(--secondary-color);
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-family: var(--font-heading);
+        }
+
+        .btn:hover {
+            background-color: var(--primary-color);
+        }
+
+        .page-info {
+            font-weight: bold;
+            font-size: 1.1rem;
+            font-family: var(--font-heading);
+        }
+
+        .zoom-controls {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        /* PDF Viewer */
+        .pdf-viewer-container {
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: var(--shadow);
+            overflow: hidden;
+            position: relative;
+            height: 70vh;
+            margin-bottom: 2rem;
+        }
+
+        .pdf-viewer {
+            width: 100%;
+            height: 100%;
+            border: none;
+            transition: transform 0.3s ease;
+        }
+
+        .loading {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100%;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 5px solid rgba(0, 0, 0, 0.1);
+            border-radius: 50%;
+            border-top-color: var(--primary-color);
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        /* Features Section */
+        .features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin: 3rem 0;
+        }
+
+        .feature-card {
+            background-color: white;
+            border-radius: 8px;
+            padding: 1.5rem;
+            box-shadow: var(--shadow);
+            transition: transform 0.3s;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .feature-icon {
+            font-size: 2.5rem;
+            color: var(--primary-color);
+            margin-bottom: 1rem;
+            text-align: center;
+        }
+
+        .feature-title {
+            font-size: 1.2rem;
+            margin-bottom: 0.5rem;
+            text-align: center;
+            font-family: var(--font-heading);
+        }
+
+        .feature-desc {
+            text-align: center;
+        }
+
+        /* Intro Section */
+        .intro {
+            text-align: center;
+            margin-bottom: 2rem;
+            background-color: white;
+            padding: 2rem;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+        }
+
+        .intro p {
+            font-size: 1.1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        /* Footer */
+        footer {
+            background: linear-gradient(135deg, var(--primary-color), var(--dark-bg));
+            color: white;
+            text-align: center;
+            padding: 2rem 1rem;
+            margin-top: auto;
+        }
+
+        .footer-content {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        /* Theme Toggle */
+        .theme-toggle {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background-color: var(--primary-color);
+            color: white;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            box-shadow: var(--shadow);
+            z-index: 10;
+        }
+
+        /* Menu Toggle (for mobile) */
+        .menu-toggle {
+            display: none;
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            background-color: var(--primary-color);
+            color: white;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            box-shadow: var(--shadow);
+            z-index: 1001;
+        }
+
+        /* Night Mode */
+        body.night-mode {
+            --text-color: #f5f5f5;
+            --light-bg: #333;
+            --dark-bg: #1a1a1a;
+            background-color: #222;
+        }
+
+        body.night-mode .pdf-controls,
+        body.night-mode .feature-card,
+        body.night-mode .intro {
+            background-color: #444;
+        }
+
+        /* Overlay for mobile when sidebar is open */
+        .overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 999;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 992px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+            
+            .sidebar.active {
+                transform: translateX(0);
+            }
+            
+            .main-content {
+                margin-left: 0;
+            }
+            
+            .menu-toggle {
+                display: flex;
+            }
+            
+            .overlay.active {
+                display: block;
+            }
+        }
+
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 1.5rem;
+            }
+            
+            .pdf-controls {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .zoom-controls {
+                justify-content: center;
+            }
+            
+            .pdf-viewer-container {
+                height: 50vh;
+            }
+            
+            .features {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Overlay for mobile -->
+    <div class="overlay" id="overlay"></div>
+
+    <!-- Sidebar Navigation -->
+    <div class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <div class="sidebar-logo">☪</div>
+            <h2 class="sidebar-title">Al-Qur'an Now</h2>
+            <p>Digital Reading</p>
+        </div>
+        <div class="nav-links">
+            <div class="nav-item active" data-target="iqra-section">
+                <span class="nav-icon"></span>
+                <span>Buku Iqra</span>
+            </div>
+            <div class="nav-item" data-target="quran-section">
+                <span class="nav-icon"></span>
+                <span>Al-Qur'an</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Menu Toggle for Mobile -->
+    <div class="menu-toggle" id="menu-toggle">☰</div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <header>
+            <div class="logo-container">
+                <div>
+                    <h1 id="main-title">Iqra Now</h1>
+                    <p class="subtitle" id="main-subtitle">Membaca dan Memahami Al-Qur'an dengan Mudah</p>
+                </div>
+            </div>
+        </header>
+
+        <!-- Iqra Section -->
+        <section id="iqra-section" class="content-section active">
+            <div class="pdf-controls">
+                <div class="page-info">
+                    Total Halaman: <span id="iqra-page-num"></span><span id="iqra-page-count">192</span>
+                </div>
+                
+                <div class="zoom-controls">
+                    <button id="iqra-zoom-out" class="btn">Zoom Out</button>
+                    <button id="iqra-zoom-in" class="btn">Zoom In</button>
+                </div>
+            </div>
+
+            <div class="pdf-viewer-container">
+                <div class="loading">
+                    <div class="spinner"></div>
+                    <p>Memuat buku Iqra...</p>
+                </div>
+                <iframe id="iqra-pdf-viewer" class="pdf-viewer" style="display: none;" 
+                    src="https://drive.google.com/file/d/1ql27GBa365TWAMI4kN_B4g3TP3P0ETvB/preview" 
+                    allow="autoplay"></iframe>
+            </div>
+
+            <div class="features">
+                <div class="feature-card">
+                    <div class="feature-icon"></div>
+                    <h3 class="feature-title">Pembaca Responsif</h3>
+                    <p class="feature-desc">Baca Al-Qur'an dengan nyaman di perangkat apa pun, baik desktop, tablet, atau ponsel.</p>
+                </div>
+                
+                <div class="feature-card">
+                    <div class="feature-icon"></div>
+                    <h3 class="feature-title">Zoom In/Out</h3>
+                    <p class="feature-desc">Perbesar atau perkecil tampilan teks sesuai kebutuhan Anda untuk kenyamanan membaca.</p>
+                </div>
+                
+                <div class="feature-card">
+                    <div class="feature-icon"></div>
+                    <h3 class="feature-title">Mode Malam</h3>
+                    <p class="feature-desc">Nikmati pengalaman membaca di malam hari dengan tema gelap yang lebih nyaman di mata.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Quran Section -->
+        <section id="quran-section" class="content-section">
+            <div class="intro">
+                <h2>Selamat Datang di Al-Quran Now</h2>
+                <p>Website ini memungkinkan Anda membaca Al-Quran digital dengan mudah dan nyaman. Scroll untuk menavigasi mushaf Al-Quran.</p>
+            </div>
+
+            <div class="pdf-controls">
+                <div class="page-info">
+                    Total Halaman: <span id="quran-page-num"></span><span id="quran-page-count">569</span>
+                </div>
+                
+                <div class="zoom-controls">
+                    <button id="quran-zoom-out" class="btn">Zoom Out</button>
+                    <button id="quran-zoom-in" class="btn">Zoom In</button>
+                </div>
+            </div>
+            
+            <div class="pdf-viewer-container">
+                <div class="loading">
+                    <div class="spinner"></div>
+                    <p>Memuat Al-Quran...</p>
+                </div>
+                <iframe id="quran-pdf-viewer" class="pdf-viewer" style="display: none;"></iframe>
+            </div>
+
+            <div class="features">
+                <div class="feature-card">
+                    <div class="feature-icon"></div>
+                    <h3 class="feature-title">Mudah Dibaca</h3>
+                    <p class="feature-desc">Tampilan yang jelas dan mudah dibaca untuk pengalaman membaca Al-Quran yang lebih baik.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon"></div>
+                    <h3 class="feature-title">Scroll untuk Navigasi</h3>
+                    <p class="feature-desc">Gunakan scroll mouse atau gesture pada perangkat mobile untuk menavigasi halaman.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon"></div>
+                    <h3 class="feature-title">Responsif</h3>
+                    <p class="feature-desc">Dapat diakses dengan nyaman dari perangkat desktop, tablet, atau ponsel.</p>
+                </div>
+            </div>
+        </section>
+
+        <footer>
+            <div class="footer-content">
+                <p>Al-Qur'an Now - Website untuk memudahkan membaca dan memahami Kitab Suci</p>
+                <p>© 2025 Joko Pramono Ramadhani</p>
+            </div>
+        </footer>
+    </div>
+
+    <div class="theme-toggle" id="theme-toggle">🌙</div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Elements
+            const sidebar = document.getElementById('sidebar');
+            const menuToggle = document.getElementById('menu-toggle');
+            const overlay = document.getElementById('overlay');
+            const navItems = document.querySelectorAll('.nav-item');
+            const contentSections = document.querySelectorAll('.content-section');
+            const themeToggle = document.getElementById('theme-toggle');
+            const mainTitle = document.getElementById('main-title');
+            const mainSubtitle = document.getElementById('main-subtitle');
+            
+            // PDF Viewers
+            const iqraPdfViewer = document.getElementById('iqra-pdf-viewer');
+            const quranPdfViewer = document.getElementById('quran-pdf-viewer');
+            const iqraLoading = iqraPdfViewer.previousElementSibling;
+            const quranLoading = quranPdfViewer.previousElementSibling;
+            
+            // Page elements
+            const iqraPageNumElement = document.getElementById('iqra-page-num');
+            const iqraPageCountElement = document.getElementById('iqra-page-count');
+            const quranPageNumElement = document.getElementById('quran-page-num');
+            const quranPageCountElement = document.getElementById('quran-page-count');
+            
+            // Zoom controls
+            const iqraZoomInButton = document.getElementById('iqra-zoom-in');
+            const iqraZoomOutButton = document.getElementById('iqra-zoom-out');
+            const quranZoomInButton = document.getElementById('quran-zoom-in');
+            const quranZoomOutButton = document.getElementById('quran-zoom-out');
+            
+            // State variables
+            let currentIqraPage = 1;
+            let iqraPageCount = 192;
+            let currentQuranPage = 1;
+            let quranPageCount = 569;
+            let iqraZoomLevel = 1;
+            let quranZoomLevel = 1;
+            
+            // Initialize PDF viewers
+            function initPdfViewers() {
+                // Set total pages
+                iqraPageCountElement.textContent = iqraPageCount;
+                quranPageCountElement.textContent = quranPageCount;
+                
+                // Set Quran PDF source
+                quranPdfViewer.src = 'https://drive.google.com/file/d/1TjleqoL4b7xOLoxmF8o-FhoZrWiLzVex/preview';
+                
+                // Tampilkan PDF setelah loading selesai
+                iqraPdfViewer.addEventListener('load', function() {
+                    iqraLoading.style.display = 'none';
+                    iqraPdfViewer.style.display = 'block';
+                });
+                
+                quranPdfViewer.addEventListener('load', function() {
+                    quranLoading.style.display = 'none';
+                    quranPdfViewer.style.display = 'block';
+                });
+            }
+            
+            // Navigation
+            navItems.forEach(item => {
+                item.addEventListener('click', function() {
+                    const targetId = this.getAttribute('data-target');
+                    
+                    // Update active nav item
+                    navItems.forEach(nav => nav.classList.remove('active'));
+                    this.classList.add('active');
+                    
+                    // Show corresponding section
+                    contentSections.forEach(section => {
+                        section.classList.remove('active');
+                        if (section.id === targetId) {
+                            section.classList.add('active');
+                            
+                            // Update header title based on active section
+                            if (targetId === 'iqra-section') {
+                                mainTitle.textContent = 'Iqra Now';
+                                mainSubtitle.textContent = 'Membaca dan Memahami Al-Qur\'an dengan Mudah';
+                            } else {
+                                mainTitle.textContent = 'Al-Quran Now';
+                                mainSubtitle.textContent = 'Baca Al-Quran kapan saja, di mana saja';
+                            }
+                        }
+                    });
+                    
+                    // Close sidebar on mobile after selection
+                    if (window.innerWidth <= 992) {
+                        sidebar.classList.remove('active');
+                        overlay.classList.remove('active');
+                    }
+                });
+            });
+            
+            // Menu toggle for mobile
+            menuToggle.addEventListener('click', function() {
+                sidebar.classList.toggle('active');
+                overlay.classList.toggle('active');
+            });
+            
+            // Close sidebar when clicking on overlay
+            overlay.addEventListener('click', function() {
+                sidebar.classList.remove('active');
+                overlay.classList.remove('active');
+            });
+            
+            // Zoom controls for Iqra
+            iqraZoomInButton.addEventListener('click', function() {
+                if (iqraZoomLevel < 2) {
+                    iqraZoomLevel += 0.25;
+                    applyZoom(iqraPdfViewer, iqraZoomLevel);
+                }
+            });
+            
+            iqraZoomOutButton.addEventListener('click', function() {
+                if (iqraZoomLevel > 0.5) {
+                    iqraZoomLevel -= 0.25;
+                    applyZoom(iqraPdfViewer, iqraZoomLevel);
+                }
+            });
+            
+            // Zoom controls for Quran
+            quranZoomInButton.addEventListener('click', function() {
+                if (quranZoomLevel < 2) {
+                    quranZoomLevel += 0.25;
+                    applyZoom(quranPdfViewer, quranZoomLevel);
+                }
+            });
+            
+            quranZoomOutButton.addEventListener('click', function() {
+                if (quranZoomLevel > 0.5) {
+                    quranZoomLevel -= 0.25;
+                    applyZoom(quranPdfViewer, quranZoomLevel);
+                }
+            });
+            
+            function applyZoom(viewer, zoomLevel) {
+                if (viewer) {
+                    viewer.style.transform = `scale(${zoomLevel})`;
+                    viewer.style.transformOrigin = '0 0';
+                    viewer.style.width = `${100 / zoomLevel}%`;
+                    viewer.style.height = `${100 / zoomLevel}%`;
+                }
+            }
+            
+            // Theme toggle
+            themeToggle.addEventListener('click', function() {
+                document.body.classList.toggle('night-mode');
+                themeToggle.textContent = document.body.classList.contains('night-mode') ? '☀️' : '🌙';
+            });
+            
+            // Keyboard navigation untuk zoom
+            document.addEventListener('keydown', function(e) {
+                if (e.key === '+' || e.key === '=') {
+                    const activeSection = document.querySelector('.content-section.active');
+                    if (activeSection.id === 'iqra-section') {
+                        iqraZoomInButton.click();
+                    } else {
+                        quranZoomInButton.click();
+                    }
+                    e.preventDefault();
+                } else if (e.key === '-' || e.key === '_') {
+                    const activeSection = document.querySelector('.content-section.active');
+                    if (activeSection.id === 'iqra-section') {
+                        iqraZoomOutButton.click();
+                    } else {
+                        quranZoomOutButton.click();
+                    }
+                    e.preventDefault();
+                }
+            });
+            
+            // Error handling
+            const pdfViewers = [iqraPdfViewer, quranPdfViewer];
+            pdfViewers.forEach(viewer => {
+                viewer.addEventListener('error', function() {
+                    const loadingElement = this.previousElementSibling;
+                    loadingElement.innerHTML = `
+                        <div style="text-align: center; color: #d32f2f;">
+                            <h3>Gagal memuat dokumen</h3>
+                            <p>Silakan periksa koneksi internet Anda atau coba lagi nanti.</p>
+                            <button class="btn" onclick="window.location.reload()">Muat Ulang</button>
+                        </div>
+                    `;
+                });
+            });
+            
+            // Initialize
+            initPdfViewers();
+        });
+    </script>
+</body>
+</html>
